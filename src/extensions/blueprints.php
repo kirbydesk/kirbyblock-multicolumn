@@ -29,6 +29,28 @@ function pwMulticolumnMediaFields(?string $alignMedia, ?array $alignOptions = nu
 	];
 }
 
+/** The media sub-block's effects (tab "Effects"): appear for all types; hover,
+ * caption, motion for an image, the camera move for a slideshow. Never
+ * required (older sub-blocks have none: no effect). */
+function pwMulticolumnMediaEffects(array $fields): array {
+	$effect = fn (string $name, array $options, array $show = []) => array_merge([
+		'label'   => 'pw.' . $name,
+		'type'    => 'toggles',
+		'default' => $fields[$name . '-mediaeffects'] ?? $options[0],
+		'width'   => '1/2',
+		'options' => array_map(fn ($option) => ['value' => $option, 'text' => ['*' => 'pw.' . $name . '.' . $option]], $options),
+	], $show);
+	return [
+		'headlineEffects'       => ['extends' => 'pagewizard/headlines/effects'],
+		'effectAppear'          => $effect('effect-appear', ['none', 'fade', 'focus', 'reveal']),
+		'effectHover'           => $effect('effect-hover', ['none', 'zoom', 'gray', 'tilt'], ['unless' => ['mediaType' => ['slideshow', 'video']]]),
+		'effectCaption'         => $effect('effect-caption', ['off', 'on'], ['unless' => ['mediaType' => ['slideshow', 'video']]]),
+		'effectLightbox'        => $effect('effect-lightbox', ['fade', 'grow'], ['unless' => ['mediaType' => ['slideshow', 'video']]]),
+		'effectMotion'          => $effect('effect-motion', ['none', 'kenburns', 'parallax'], ['when' => ['mediaType' => 'image']]),
+		'effectMotionSlideshow' => array_merge($effect('effect-motion', ['none', 'kenburns'], ['when' => ['mediaType' => 'slideshow']]), ['default' => ($fields['effect-motion-mediaeffects'] ?? 'none') === 'kenburns' ? 'kenburns' : 'none']),
+	];
+}
+
 /** Left/right side blueprints share structure — build them from one factory. */
 $sub = function (string $side) {
 	return [
@@ -97,7 +119,18 @@ $sub = function (string $side) {
 			return [
 				'name'   => 'kirbyblock-media.name',
 				'icon'   => 'images',
-				'fields' => pwMulticolumnMediaFields($fields['align-media-' . $side] ?? $fields['align-media'] ?? null, $fieldOptions['media']['align'] ?? null),
+				// its content, and its effects (as the media block's; start
+				// values: Project Wizard › Multicolumn › Start values › Content)
+				'tabs'   => [
+					'content' => [
+						'label'  => 'pw.tab.content',
+						'fields' => pwMulticolumnMediaFields($fields['align-media-' . $side] ?? $fields['align-media'] ?? null, $fieldOptions['media']['align'] ?? null),
+					],
+					'effects' => [
+						'label'  => 'pw.tab.effects',
+						'fields' => pwMulticolumnMediaEffects($fields),
+					],
+				],
 			];
 		},
 		'tagline' => function () use ($side) {

@@ -195,6 +195,54 @@
 					],
 					"default": "solid"
 				}
+			},
+			"mediaeffects": {
+				"locked": true,
+				"effect-appear": {
+					"locked": true,
+					"options": [
+						"none",
+						"fade",
+						"focus",
+						"reveal"
+					],
+					"default": "none"
+				},
+				"effect-hover": {
+					"locked": true,
+					"options": [
+						"none",
+						"zoom",
+						"gray",
+						"tilt"
+					],
+					"default": "none"
+				},
+				"effect-caption": {
+					"locked": true,
+					"options": [
+						"off",
+						"on"
+					],
+					"default": "off"
+				},
+				"effect-motion": {
+					"locked": true,
+					"options": [
+						"none",
+						"kenburns",
+						"parallax"
+					],
+					"default": "none"
+				},
+				"effect-lightbox": {
+					"locked": true,
+					"options": [
+						"fade",
+						"grow"
+					],
+					"default": "fade"
+				}
 			}
 		},
 		"layout": {
